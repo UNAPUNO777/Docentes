@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Laboratorio</title>
+  <style>
+    :root{
+      --marino: #1a237e;
+      --marino-medio: #283593;
+      --marino-claro: #3949ab;
+      /* Celeste más vivo y un poco oscuro (Vivid Cerulean / Process Cyan) */
+      --celeste-vivo: #0096C7; 
+      --blanco: #ffffff;
+      --gris-texto: #6b7280;
+      --gris-oscuro: #374151;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:'Segoe UI', Arial, sans-serif;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      /* Fondo original azul marino degradado */
+      background: linear-gradient(135deg, var(--marino) 0%, var(--marino-medio) 40%, var(--marino-claro) 100%);
+    }
+
+    /* Loader Overlay con fondo original */
+    .loader-overlay{
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background: linear-gradient(135deg, var(--marino) 0%, var(--marino-medio) 40%, var(--marino-claro) 100%);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+      transition:opacity .4s ease;
+    }
+    .loader-overlay.oculto{ opacity:0; pointer-events:none; }
+    .loader-ring{
+      width:50px; height:50px;
+      border:4px solid rgba(255,255,255,.2);
+      border-top-color:#fff;
+      border-radius:50%;
+      animation:girar .8s linear infinite;
+    }
+    .loader-texto{ margin-top:16px; color:#fff; font-size:14px; font-weight:600; letter-spacing:.3px; }
+    .loader-puntos span{ animation:punto 1.4s infinite; opacity:0; }
+    .loader-puntos span:nth-child(2){ animation-delay:.2s; }
+    .loader-puntos span:nth-child(3){ animation-delay:.4s; }
+    @keyframes punto{ 0%,20%{opacity:0;} 50%{opacity:1;} 100%{opacity:0;} }
+    @keyframes girar{ to{ transform:rotate(360deg); } }
+
+    /* Card Container */
+    .login-card{
+      width:420px; max-width:92vw;
+      background: transparent; 
+      text-align:center;
+      box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+      border-radius:16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* SECCIÓN SUPERIOR: Celeste Vivo */
+    .card-header {
+      background-color: var(--celeste-vivo);
+      padding: 30px 40px 25px;
+      color: white;
+      position: relative;
+    }
+
+    /* SECCIÓN INFERIOR: Blanca */
+    .card-body {
+      background-color: var(--blanco);
+      padding: 30px 40px 28px;
+      border-radius: 0 0 16px 16px;
+    }
+
+    h1.subtitulo{ 
+        font-size:15px; 
+        color: #ffffff; 
+        font-weight:800; 
+        margin:4px 0 6px; 
+        letter-spacing:.8px; 
+        text-transform: uppercase;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    .lab-label {
+        color: rgba(255,255,255,0.95); 
+        font-size:13px; 
+        font-weight:600; 
+        margin-bottom: 0;
+        letter-spacing: 0.3px;
+    }
+
+    /* Logo sin círculo, tamaño aumentado */
+    .logo-svg{ 
+      width: 150px; 
+      height: auto;
+      margin: 0 auto 15px; 
+      display: block; 
+      object-fit: contain; 
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    /* Títulos dentro de la sección blanca */
+    h2.titulo{ 
+        color: var(--marino); 
+        font-size:24px; 
+        margin: 0 0 10px; 
+        font-weight: 700;
+    }
+    
+    p.instruccion{ 
+        color: var(--gris-oscuro); 
+        font-weight:500; 
+        font-size:14px; 
+        margin: 0 0 25px; 
+        line-height: 1.4;
+    }
+
+    .btn-google{
+      width:100%;
+      background:#fff;
+      border:1px solid #e5e7eb;
+      padding:12px;
+      font-size:15px;
+      font-weight:600;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      color:#374151;
+      cursor:pointer;
+      transition:all .2s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .btn-google:hover{ 
+        background:#f8fafc; 
+        border-color: #d1d5db;
+        transform: translateY(-1px); 
+        box-shadow: 0 4px 8px rgba(0,0,0,0.08); 
+    }
+    .btn-google:active{ transform: translateY(0); }
+    .btn-google:disabled{ opacity:.7; cursor:not-allowed; transform: none; }
+
+    .spinner{
+      width:16px; height:16px;
+      border:2px solid rgba(0,0,0,.1);
+      border-top-color:var(--celeste-vivo);
+      border-radius:50%;
+      display:inline-block;
+      vertical-align:middle;
+      margin-right:8px;
+      animation:girar .7s linear infinite;
+    }
+    .overlay-carga{
+      display:none;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      margin-top:15px;
+      font-size:13px;
+      color:var(--gris-oscuro);
+      font-weight:600;
+    }
+    .overlay-carga.mostrar{ display:flex; }
+
+    .mensaje-error{ 
+        color:#ef4444; 
+        font-size:13px; 
+        margin-bottom:15px; 
+        min-height:18px; 
+        font-weight:600; 
+        background: #fef2f2; 
+        padding: 8px; 
+        border-radius: 6px; 
+        display: none; 
+        border: 1px solid #fecaca;
+    }
+    .mensaje-error.visible { display: block; }
+
+    .footer-nota{ color:#9ca3af; font-size:11px; margin-top:25px; }
+
+    @media (max-width:600px){
+      .login-card{ width:100%; max-width:100vw; border-radius:0; box-shadow: none; }
+      .card-header { padding: 25px 20px 20px; }
+      .card-body { padding: 25px 20px 30px; }
+      h2.titulo{ font-size:22px; }
+      .logo-svg{ width: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loader-overlay" id="loaderInicial">
+    <div class="loader-ring"></div>
+    <div class="loader-texto">
+      Cargando<span class="loader-puntos"><span>.</span><span>.</span><span>.</span></span>
+    </div>
+    <p style="margin-top:20px;color:#fff;font-size:13px;">
+      Si no eres redirigido automáticamente,
+      <a href="https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec" style="color:#fff;text-decoration:underline;">haz clic aquí</a>.
+    </p>
+  </div>
+
+  <div class="login-card">
+    <!-- Parte Superior Celeste Vivo -->
+    <div class="card-header">
+      <img class="logo-svg" src="https://lh3.googleusercontent.com/d/1ZToxixvUAgi3xY6lfFN7TmnzsB6mtqJK" alt="Laboratorio" />
+      <h1 class="subtitulo">LABORATORIO</h1>
+      <div class="lab-label">Física - UNAP</div>
+    </div>
+
+    <!-- Parte Inferior Blanca -->
+    <div class="card-body">
+      <h2 class="titulo">Iniciar Sesión</h2>
+      <p class="instruccion">Ingresa con tu cuenta institucional autorizada.</p>
+
+      <div class="mensaje-error" id="mensajeError"></div>
+
+      <button class="btn-google" id="btnGoogle" onclick="iniciarLoginGoogle()">
+        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.9 5.1 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.9 5.1 29.7 3 24 3c-7.7 0-14.4 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 45c5.6 0 10.6-1.9 14.5-5.2l-6.7-5.7C29.6 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 40.5 16.3 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.7 5.7C41.5 36.6 45 30.9 45 24c0-1.4-.1-2.5-.4-3.5z"/></svg>
+        <span id="textoBtnGoogle">Ingrese con Google</span>
+      </button>
+
+      <div class="overlay-carga" id="cargaGoogle">
+        <span class="spinner"></span> Verificando cuenta...
+      </div>
+
+      <p class="footer-nota">APP LABORATORIO v. 2.0 &copy; 2025 todos los derechos reservados</p>
+    </div>
+  </div>
+
+  <script>
+    window.location.replace("https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec");
+
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        document.getElementById('loaderInicial').classList.add('oculto');
+      }, 1200);
+    });
+
+    function iniciarLoginGoogle(){
+      var errorDiv = document.getElementById('mensajeError');
+      var btnGoogle = document.getElementById('btnGoogle');
+      var textoGoogle = document.getElementById('textoBtnGoogle');
+      var cargaGoogle = document.getElementById('cargaGoogle');
+
+      errorDiv.textContent = '';
+      errorDiv.classList.remove('visible');
+      btnGoogle.disabled = true;
+      textoGoogle.textContent = 'Verificando...';
+      cargaGoogle.classList.add('mostrar');
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+          google.script.run
+            .withSuccessHandler(function(res){
+              btnGoogle.disabled = false;
+              textoGoogle.textContent = 'Ingrese con Google';
+              cargaGoogle.classList.remove('mostrar');
+
+              if(res.exito && res.url){
+                window.top.location.href = res.url;
+              } else {
+                errorDiv.textContent = res.mensaje || 'No se pudo validar tu cuenta de Google.';
+                errorDiv.classList.add('visible');
+              }
+            })
+            .withFailureHandler(function(err){
+              btnGoogle.disabled = false;
+              textoGoogle.textContent = 'Ingrese con Google';
+              cargaGoogle.classList.remove('mostrar');
+              errorDiv.textContent = 'Error: ' + err.message;
+              errorDiv.classList.add('visible');
+            })
+            .verificarLoginGoogle();
+      } else {
+          // Simulación para preview
+          setTimeout(function() {
+             btnGoogle.disabled = false;
+             textoGoogle.textContent = 'Ingrese con Google';
+             cargaGoogle.classList.remove('mostrar');
+             errorDiv.textContent = "Modo Preview: Conexión a Google Script no disponible.";
+             errorDiv.classList.add('visible');
+          }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>
