@@ -1,9 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login Laboratorio</title>
   <style>
@@ -18,15 +16,20 @@
       --gris-oscuro: #374151;
     }
     *{box-sizing:border-box;}
-    body{
+    html, body{
       margin:0;
+      padding:0;
+      height:100%;
       font-family:'Segoe UI', Arial, sans-serif;
-      min-height:100vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      /* Fondo original azul marino degradado */
-      background: linear-gradient(135deg, var(--marino) 0%, var(--marino-medio) 40%, var(--marino-claro) 100%);
+      overflow:hidden;
+    }
+    #appFrame{
+      position:fixed;
+      top:0; left:0;
+      width:100%;
+      height:100%;
+      border:none;
+      display:block;
     }
 
     /* Loader Overlay con fondo original */
@@ -208,93 +211,32 @@
       Cargando<span class="loader-puntos"><span>.</span><span>.</span><span>.</span></span>
     </div>
     <p style="margin-top:20px;color:#fff;font-size:13px;">
-      Si no eres redirigido automáticamente,
-      <a href="https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec" style="color:#fff;text-decoration:underline;">haz clic aquí</a>.
+      Si tarda demasiado,
+      <a href="https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec" target="_blank" style="color:#fff;text-decoration:underline;">ábrelo en una pestaña nueva</a>.
     </p>
   </div>
 
-  <div class="login-card">
-    <!-- Parte Superior Celeste Vivo -->
-    <div class="card-header">
-      <img class="logo-svg" src="https://lh3.googleusercontent.com/d/1ZToxixvUAgi3xY6lfFN7TmnzsB6mtqJK" alt="Laboratorio" />
-      <h1 class="subtitulo">LABORATORIO</h1>
-      <div class="lab-label">Física - UNAP</div>
-    </div>
-
-    <!-- Parte Inferior Blanca -->
-    <div class="card-body">
-      <h2 class="titulo">Iniciar Sesión</h2>
-      <p class="instruccion">Ingresa con tu cuenta institucional autorizada.</p>
-
-      <div class="mensaje-error" id="mensajeError"></div>
-
-      <button class="btn-google" id="btnGoogle" onclick="iniciarLoginGoogle()">
-        <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.9 5.1 29.7 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.4-.1-2.5-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.9 5.1 29.7 3 24 3c-7.7 0-14.4 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 45c5.6 0 10.6-1.9 14.5-5.2l-6.7-5.7C29.6 35.9 26.9 37 24 37c-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 40.5 16.3 45 24 45z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.7 5.7C41.5 36.6 45 30.9 45 24c0-1.4-.1-2.5-.4-3.5z"/></svg>
-        <span id="textoBtnGoogle">Ingrese con Google</span>
-      </button>
-
-      <div class="overlay-carga" id="cargaGoogle">
-        <span class="spinner"></span> Verificando cuenta...
-      </div>
-
-      <p class="footer-nota">APP LABORATORIO v. 2.0 &copy; 2025 todos los derechos reservados</p>
-    </div>
-  </div>
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec"
+    title="Login Laboratorio"
+    allow="fullscreen"
+  ></iframe>
 
   <script>
-    window.location.replace("https://script.google.com/macros/s/AKfycbzPP66e6HWOHbWXkOqA1emEMnUQTREY0XNHdnXugXnTcX5kN6LUH5pTUavv3RXHowu_BQ/exec");
+    var frame = document.getElementById('appFrame');
+    var loader = document.getElementById('loaderInicial');
 
-    window.addEventListener('load', function(){
-      setTimeout(function(){
-        document.getElementById('loaderInicial').classList.add('oculto');
-      }, 1200);
+    function ocultarLoader(){
+      loader.classList.add('oculto');
+    }
+
+    frame.addEventListener('load', function(){
+      setTimeout(ocultarLoader, 400);
     });
 
-    function iniciarLoginGoogle(){
-      var errorDiv = document.getElementById('mensajeError');
-      var btnGoogle = document.getElementById('btnGoogle');
-      var textoGoogle = document.getElementById('textoBtnGoogle');
-      var cargaGoogle = document.getElementById('cargaGoogle');
-
-      errorDiv.textContent = '';
-      errorDiv.classList.remove('visible');
-      btnGoogle.disabled = true;
-      textoGoogle.textContent = 'Verificando...';
-      cargaGoogle.classList.add('mostrar');
-
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-          google.script.run
-            .withSuccessHandler(function(res){
-              btnGoogle.disabled = false;
-              textoGoogle.textContent = 'Ingrese con Google';
-              cargaGoogle.classList.remove('mostrar');
-
-              if(res.exito && res.url){
-                window.top.location.href = res.url;
-              } else {
-                errorDiv.textContent = res.mensaje || 'No se pudo validar tu cuenta de Google.';
-                errorDiv.classList.add('visible');
-              }
-            })
-            .withFailureHandler(function(err){
-              btnGoogle.disabled = false;
-              textoGoogle.textContent = 'Ingrese con Google';
-              cargaGoogle.classList.remove('mostrar');
-              errorDiv.textContent = 'Error: ' + err.message;
-              errorDiv.classList.add('visible');
-            })
-            .verificarLoginGoogle();
-      } else {
-          // Simulación para preview
-          setTimeout(function() {
-             btnGoogle.disabled = false;
-             textoGoogle.textContent = 'Ingrese con Google';
-             cargaGoogle.classList.remove('mostrar');
-             errorDiv.textContent = "Modo Preview: Conexión a Google Script no disponible.";
-             errorDiv.classList.add('visible');
-          }, 1500);
-      }
-    }
+    // Respaldo por si el evento 'load' del iframe no dispara (poco común)
+    setTimeout(ocultarLoader, 6000);
   </script>
 </body>
 </html>
